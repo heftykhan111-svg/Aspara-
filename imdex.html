@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASPARA - LINK SYSTEM</title>
+<style>
+body{font-family:Arial;margin:0;background:#FFF8E1}
+header{background:#B71C1C;color:white;padding:15px;text-align:center}
+.topbar{display:flex;gap:6px;padding:10px;background:#222;flex-wrap:wrap;position:sticky;top:0;z-index:99}
+.topbar a{flex:1;padding:14px;border-radius:8px;font-weight:bold;color:white;min-width:100px;text-align:center;text-decoration:none;font-size:14px}
+.card{background:white;padding:16px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 6px #ddd}
+input,select,textarea{padding:12px;width:100%;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.btn{background:#B71C1C;color:white;border:none;padding:14px;width:100%;font-size:17px;border-radius:8px;cursor:pointer;display:block;text-align:center;text-decoration:none}
+.btn-green{background:#2E7D32}.btn-blue{background:#1565C0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+.sbtn{background:#eee;border:none;padding:8px 10px;border-radius:6px;cursor:pointer}
+.del{background:#ffcccc}
+.kot{background:#111;color:white;padding:15px;border-radius:10px;margin-bottom:10px}
+.cust-item{background:white;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 5px #ddd}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:36px;height:36px;font-size:20px;border:none;background:#B71C1C;color:white;border-radius:50%}
+.dash{display:none;padding:15px;max-width:900px;margin:auto}
+.dash:target{display:block}
+#dash-customer{display:block}
+.dash:target ~ #dash-customer{display:none}
+.track{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}
+.track div{flex:1;text-align:center;font-size:11px;padding:8px 2px;border-radius:6px;background:#eee}
+.track div.done{background:#2E7D32;color:white}
+#printArea{display:none}
+@media print{header,.topbar{display:none!important}.dash{display:none!important}#printArea{display:block!important}}
+</style></head>
+<body>
+<header><h2 style="margin:0">ASPARA RESTAURANT</h2><p style="margin:5px 0 0">0331-1166611 | www.aspara.pk | Peshawar</p></header>
+<div class="topbar">
+<a style="background:#2E7D32" href="#customer">CUSTOMER</a>
+<a style="background:#1565C0" href="#owner">OWNER</a>
+<a style="background:#7B1FA2" href="#manager">MANAGER</a>
+<a style="background:#EF6C00" href="#kitchen">KITCHEN</a>
+<a style="background:#6A1B9A" href="#cashier">CASHIER</a>
+<a style="background:#FF6D00" href="#captain">CAPTAIN</a>
+</div>
+<div id="owner" class="dash">
+<div class="card"><h3>Owner Dashboard - Full Control</h3><p id="ownerData" style="font-size:18px;line-height:1.9"></p><button class="btn btn-blue" onclick="loadOwner()">Refresh Owner Dashboard</button></div>
+<div class="card"><h3>Live Order Tracking - Owner Can See Everything</h3><p>Customer Order - Kitchen Received? - Cashier Received? - Served? - Paid?</p><div id="ownerLive"></div></div>
+<div class="card" style="text-align:center"><h3>Barcode / QR For Table</h3><img id="qrManager" style="width:180px;height:180px"><br><button class="btn btn-blue" onclick="window.print()">Print QR Code</button></div>
+<div class="card"><a href="#customer" class="btn btn-green">Go To Customer</a></div>
+</div>
+<div id="manager" class="dash">
+<div class="card"><h3>Manager Dashboard</h3><p id="managerData" style="font-size:18px;line-height:1.9"></p><button class="btn btn-blue" onclick="loadManager()">Refresh Manager</button></div>
+<div class="card"><h3>Live Orders - Manager Tracker</h3><div id="managerLive"></div></div>
+<div class="card"><h3>Menu Edit - Editable</h3><div id="menuList"></div></div>
+<div class="card"><h3>Add New Menu Item</h3><input id="newItem" placeholder="Item Name"><input id="newCat" placeholder="Category"><input id="newPrice" type="number" placeholder="Price"><button class="btn btn-green" onclick="addMenu()">Save Item</button></div>
+<div class="card"><h3>Staff</h3><input id="sName" placeholder="Name"><select id="sRole"><option>Kitchen Staff</option><option>Front Staff</option><option>Waiter</option><option>Cashier</option><option>Manager</option><option>Captain</option></select><input id="sPhone" placeholder="Phone"><input id="sShift" placeholder="Shift"><input id="sSalary" type="number" placeholder="Salary"><button class="btn btn-green" onclick="addStaff()">Save Staff</button><div id="staffList" style="margin-top:10px"></div></div>
+<div class="card"><a href="#customer" class="btn btn-green">Go To Customer</a></div>
+</div>
+<div id="kitchen" class="dash">
+<div class="card"><h3>Kitchen Dashboard - KOT Only | 923141916034</h3><button class="btn btn-blue" onclick="location.reload()">Refresh</button><div id="kotList" style="margin-top:12px"></div></div>
+<div class="card"><h3>Kitchen Tracker</h3><div id="kitchenTracker"></div></div>
+<div class="card"><a href="#owner" class="btn btn-blue">Go To Owner</a></div>
+</div>
+<div id="cashier" class="dash">
+<div class="card"><h3>Cashier Dashboard - Bill Only | 923440740050</h3><button class="btn btn-blue" onclick="location.reload()">Refresh</button><div id="cashList" style="margin-top:12px"></div></div>
+<div class="card"><a href="#owner" class="btn btn-blue">Go To Owner</a></div>
+</div>
+<div id="captain" class="dash">
+<div class="card"><h3>Captain Dashboard - Live Orders | 923438168268</h3><button class="btn btn-blue" onclick="location.reload()">Refresh</button><div id="captainList" style="margin-top:12px"></div></div>
+<div class="card"><h3>Captain Tracker</h3><div id="captainTracker"></div></div>
+<div class="card"><a href="#owner" class="btn btn-blue">Go To Owner</a></div>
+</div>
+<div id="customer" class="dash">
+<div class="card" style="text-align:center"><h3>Customer Dashboard - Menu + Rate + Barcode</h3><p>Only Menu Will Show To Customer</p>
+<input id="custTable" placeholder="Table No - Example 5"><input id="custName" placeholder="Your Name (Optional)">
+<input id="searchMenu" placeholder="Search - Biryani, Karahi, Fish..." oninput="renderCustomer()">
+</div>
+<div id="custMenuList"></div>
+<div class="card"><h3>Your Order</h3><div id="custCart"></div>
+<textarea id="custExtra" placeholder="Extra Note - Example: Less Spicy, Extra Raita..."></textarea>
+<button class="btn btn-green" onclick="placeCustomerOrder()">PLACE ORDER</button><p id="custRes"></p></div>
+<div class="card"><h3>Your Order Tracker - Customer Can See Status</h3><div id="custTracker"></div></div>
+<div class="card" style="text-align:center"><h3>Scan Barcode To Order</h3><img id="qrCustomer" style="width:180px;height:180px"><p id="qrLinkText" style="font-size:12px;word-break:break-all"></p><button class="btn btn-blue" onclick="window.print()">Print Barcode / QR</button></div>
+</div>
+<div id="printArea"></div>
+<script>
+let menu = JSON.parse(localStorage.getItem('aspara_menu_link')) || [
+["Special Platter 1","Platter",13500],["Special Platter 2","Platter",9500],["Special Platter 3","Platter",6000],
+["Hot & Sour Soup","Soup",1390],["French Fries","Kids",410],["Chicken Wings","Kids",525],
+["Beef Kabuli Pulao","Rice",850],["Chicken Biryani","Rice",780],
+["Mutton Karahi Per KG","Main Course",3450],["Chicken Karahi Half","Main Course",1150],["Chicken Karahi Full","Main Course",2150],
+["Chicken White Handi Half","Main Course",1150],["Chicken White Handi Full","Main Course",2250],
+["Chicken Hyderabad Half","Main Course",1150],["Chicken Hyderabad Full","Main Course",2150],
+["Chicken Madrasi Half","Main Course",1150],["Chicken Madrasi Full","Main Course",2150],
+["Chicken Achari Half","Main Course",1200],["Chicken Achari Full","Main Course",2300],
+["Mutton Tikkah Per KG","BBQ",3950],["Chicken Malai Boti","BBQ",925],["Chicken Tikka","BBQ",600],["Chicken Boti","BBQ",925],["Chicken Angara","BBQ",2000],
+["Grill Fish","Fish",1610],["Fish Dam Pukh","Fish",1800],["Fresh Indus Fish","Fish",1200],["Sher Mahi","Fish",2500],["China Fish Fries","Fish",1200],
+["Mint Sauce","Sauce",100],["Raita","Sauce",100],["Plain Naan","Bread",35],["Roghni Naan","Bread",50],["Chapati","Bread",40],["Fresh Salaad","Salaad",150],
+["Mineral Water Small","Drink",100],["Mineral Water Large","Drink",200],["Cold Drink 1 Liter","Drink",200]
+];
+let staff = JSON.parse(localStorage.getItem('aspara_staff_link')) || [];
+let orders = JSON.parse(localStorage.getItem('aspara_orders_link')) || [];
+let kot = JSON.parse(localStorage.getItem('aspara_kot_link')) || [];
+let nums = {k:"923141916034",c:"923440740050",t:"923438168268"};
+let cart={}; let lastOrderId="";
+function saveAll(){ localStorage.setItem('aspara_menu_link',JSON.stringify(menu)); localStorage.setItem('aspara_staff_link',JSON.stringify(staff)); localStorage.setItem('aspara_orders_link',JSON.stringify(orders)); localStorage.setItem('aspara_kot_link',JSON.stringify(kot)); }
+function renderCustomer(){ let q=(document.getElementById('searchMenu').value||"").toLowerCase(); let h=""; menu.forEach((m,i)=>{ if(q && !m[0].toLowerCase().includes(q) && !m[1].toLowerCase().includes(q)) return; let qty=cart[i]||0; h+=`<div class="cust-item"><div style="display:flex;justify-content:space-between"><div><b style="font-size:17px">${m[0]}</b><br><small>${m[1]}</small><br><b style="color:#B71C1C">Rs ${m[2]}</b></div><div class="qty"><button onclick="changeQty(${i},-1)">-</button><b>${qty}</b><button onclick="changeQty(${i},1)">+</button></div></div></div>`; }); document.getElementById('custMenuList').innerHTML=h; renderCustCart(); renderCustTracker(); }
+function changeQty(i,d){ cart[i]=(cart[i]||0)+d; if(cart[i]<=0) delete cart[i]; renderCustomer(); }
+function renderCustCart(){ let h=""; let total=0; Object.keys(cart).forEach(i=>{ let m=menu[i]; let t=m[2]*cart[i]; total+=t; h+=`<div class="item"><span>${m[0]} x ${cart[i]}</span><span>Rs ${t}</span></div>`; }); if(!h) h="<p>No item selected yet.</p>"; else h+=`<div class="item"><b>Total</b><b>Rs ${total}</b></div>`; document.getElementById('custCart').innerHTML=h; }
+function renderCustTracker(){ if(orders.length==0){ document.getElementById('custTracker').innerHTML="<p>No order yet.</p>"; return; } let id=lastOrderId||orders[orders.length-1].orderId; let k=kot.find(x=>x.orderId==id); let st=k?k.status:"NEW"; let o=orders.find(x=>x.orderId==id); let steps=["NEW","KITCHEN","COOKING","READY","SERVED","PAID"]; let idx=steps.indexOf(st); if(o && o.pay=="PAID") idx=5; document.getElementById('custTracker').innerHTML=`<p><b>Order ID:</b> ${id} | <b>Status:</b> ${st}</p><div class="track">${steps.map((s,i)=>`<div class="${i<=idx?'done':''}">${s}</div>`).join('')}</div>`; }
+function placeCustomerOrder(){ let keys=Object.keys(cart); if(keys.length==0){ alert("Please select an item first"); return; } let table=document.getElementById('custTable').value||"Takeaway"; let extra=document.getElementById('custExtra').value||""; let name=document.getElementById('custName').value||""; let orderId="ASP-"+Date.now().toString().slice(-5); lastOrderId=orderId; let total=0,kotText="Table: "+table+" | Name: "+name+"\nExtra: "+extra+"\n"; let waText="*ASPARA - NEW ORDER*%0AOrder: "+orderId+"%0ATable: "+table+"%0AName: "+name+"%0A"; keys.forEach(i=>{ let m=menu[i]; let t=m[2]*cart[i]; total+=t; kotText+=cart[i]+" x "+m[0]+"\n"; waText+=cart[i]+" x "+m[0]+" = Rs "+t+"%0A"; orders.push({date:new Date().toISOString(),orderId:orderId,table:table,phone:name,item:m[0],qty:cart[i],price:m[2],total:t,pay:"UNPAID",extra:extra,status:"NEW"}); }); kot.push({orderId:orderId,table:table,text:kotText,status:"NEW"}); waText+="Extra: "+extra+"%0ATotal: Rs "+total; saveAll(); cart={}; document.getElementById('custExtra').value=""; document.getElementById('custRes').innerHTML=`<div class="card" style="background:#E8F5E9"><b>Order Received</b><br>ID: ${orderId}<br>Table: ${table}<br>Total: Rs ${total}<br>Status: NEW - Sent to Kitchen, Cashier and Captain.</div><div class="card"><h3>Send Notification - 1 Click</h3><a href="https://wa.me/${nums.k}?text=${waText}" target="_blank"><button class="btn" style="margin-bottom:8px">Send WhatsApp to Kitchen</button></a><a href="https://wa.me/${nums.c}?text=${waText}" target="_blank"><button class="btn btn-blue" style="margin-bottom:8px">Send WhatsApp to Cashier</button></a><a href="https://wa.me/${nums.t}?text=${waText}" target="_blank"><button class="btn btn-green">Send WhatsApp to Captain</button></a></div>`; renderCustomer(); renderKitchen(); renderCashier(); renderCaptain(); loadOwner(); loadManager(); }
+function buildLiveHTML(){ if(orders.length==0) return "<p>No order yet.</p>"; let groups={}; orders.forEach(o=>{ if(!groups[o.orderId]) groups[o.orderId]={table:o.table,items:[],total:0,extra:o.extra,pay:o.pay}; groups[o.orderId].items.push(o.item+" x "+o.qty); groups[o.orderId].total+=o.total; }); let h=""; Object.keys(groups).reverse().forEach(id=>{ let g=groups[id]; let k=kot.find(x=>x.orderId==id); let kStatus=k?k.status:"NOT RECEIVED"; let steps=["NEW","KITCHEN","COOKING","READY","SERVED","PAID"]; let curIdx=steps.indexOf(kStatus); if(g.pay=="PAID") curIdx=5; let trackHtml=steps.map((s,i)=>`<div class="${i<=curIdx?'done':''}">${s}</div>`).join(''); h+=`<div class="card"><b>${id} | Table ${g.table} | ${kStatus}</b><p>${g.items.join(', ')}<br>Total: Rs ${g.total} | Extra: ${g.extra||""} | Payment: ${g.pay}</p><div class="track">${trackHtml}</div><p><b>Kitchen:</b> ${kStatus=="NOT RECEIVED"?"Not Received Yet":"Received"} | <b>Cashier:</b> ${g.pay=="PAID"?"Paid":"Pending"} | <b>Captain:</b> ${curIdx>=4?"Served":"Not Served"}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sbtn" onclick="updateStatus('${id}','KITCHEN')">Kitchen Received</button><button class="sbtn" onclick="updateStatus('${id}','COOKING')">Cooking</button><button class="sbtn" onclick="updateStatus('${id}','READY')">Ready</button><button class="sbtn" onclick="markPaid('${id}')">Mark Paid</button><button class="sbtn" onclick="printBill('${id}')">Print Bill</button></div></div>`; }); return h; }
+function loadOwner(){ let today=new Date().toDateString(); let sale=0,count=0,top={}; orders.forEach(o=>{ if(new Date(o.date).toDateString()==today){ sale+=o.total; count++; top[o.item]=(top[o.item]||0)+o.qty; }}); let topItem=Object.keys(top).sort((a,b)=>top[b]-top[a])[0]||"None"; document.getElementById('ownerData').innerHTML=`<b>Today Sale:</b> Rs ${sale}<br><b>Total Orders:</b> ${count}<br><b>Top Item:</b> ${topItem}<br><b>Profit (35%):</b> Rs ${Math.round(sale*0.35)}<br><b>Staff:</b> ${staff.length}<br><b>Menu Items:</b> ${menu.length}`; document.getElementById('ownerLive').innerHTML=buildLiveHTML(); }
+function loadManager(){ let today=new Date().toDateString(); let sale=0,count=0; orders.forEach(o=>{ if(new Date(o.date).toDateString()==today){ sale+=o.total; count++; }}); document.getElementById('managerData').innerHTML=`<b>Today Sale:</b> Rs ${sale}<br><b>Total Orders:</b> ${count}<br><b>Staff:</b> ${staff.length}<br><b>Menu Items:</b> ${menu.length}`; document.getElementById('managerLive').innerHTML=buildLiveHTML(); }
+function updateStatus(id,st){ kot.forEach(k=>{ if(k.orderId==id) k.status=st; }); orders.forEach(o=>{ if(o.orderId==id) o.status=st; }); saveAll(); renderKitchen(); renderCaptain(); loadOwner(); loadManager(); renderCustomer(); }
+function renderMenu(){ let h=""; menu.forEach((m,i)=>{ h+=`<div class="item"><span><b>${m[0]}</b><br><small>${m[1]}</small><br>Rs ${m[2]}</span><span><button class="sbtn" onclick="editPrice(${i})">Edit Price</button> <button class="sbtn del" onclick="delMenu(${i})">Delete</button></span></div>`; }); document.getElementById('menuList').innerHTML=h; }
+function addMenu(){ let n=document.getElementById('newItem').value,c=document.getElementById('newCat').value,p=Number(document.getElementById('newPrice').value); if(!n||!p){ alert("Please enter Name and Price"); return; } menu.push([n,c,p]); saveAll(); renderMenu(); renderCustomer(); alert("Saved Successfully"); }
+function delMenu(i){ if(confirm("Delete this item?")){ menu.splice(i,1); saveAll(); renderMenu(); renderCustomer(); } }
+function editPrice(i){ let p=prompt("New Price",menu[i][2]); if(p){ menu[i][2]=Number(p); saveAll(); renderMenu(); renderCustomer(); } }
+function renderKitchen(){ let html=""; if(kot.length==0) html="<p>No order yet.</p>"; else { kot.slice().reverse().forEach((k)=>{ html+=`<div class="kot"><b>${k.orderId} | Table ${k.table} | ${k.status}</b><pre style="white-space:pre-wrap">${k.text}</pre><button class="btn btn-green" onclick="updateStatus('${k.orderId}','READY')">READY</button></div>`; }); } document.getElementById('kotList').innerHTML=html; document.getElementById('kitchenTracker').innerHTML=kot.map(k=>`<p><b>${k.orderId}</b> - ${k.status}</p>`).join('')||"<p>No order yet.</p>"; }
+function renderCashier(){ let html=""; if(orders.length==0) html="<p>No order yet.</p>"; else { orders.slice().reverse().forEach(o=>{ html+=`<div class="item"><span><b>${o.orderId}</b> | Table ${o.table}<br>${o.item} x ${o.qty} = Rs ${o.total} | ${o.pay}</span><span><button class="sbtn" onclick="printBill('${o.orderId}')">Print Bill</button> <button class="sbtn" onclick="markPaid('${o.orderId}')">PAID</button></span></div>`; }); } document.getElementById('cashList').innerHTML=html; }
+function renderCaptain(){ let html=""; if(orders.length==0) html="<p>No order yet.</p>"; else { let seen={}; orders.slice().reverse().forEach(o=>{ if(seen[o.orderId]) return; seen[o.orderId]=1; html+=`<div class="card"><b>${o.orderId} | Table ${o.table}</b><br>${o.item} x ${o.qty} = Rs ${o.total}<br><small>Extra: ${o.extra||""} | ${o.pay}</small><br><button class="btn btn-green" style="margin-top:8px" onclick="updateStatus('${o.orderId}','SERVED')">SERVED</button></div>`; }); } document.getElementById('captainList').innerHTML=html; document.getElementById('captainTracker').innerHTML=kot.map(k=>`<p><b>${k.orderId}</b> - ${k.status}</p>`).join('')||"<p>No order yet.</p>"; }
+function markPaid(id){ orders.forEach(o=>{ if(o.orderId==id) o.pay="PAID"; }); updateStatus(id,'PAID'); }
+function printBill(id){ let items=orders.filter(o=>o.orderId==id); let total=items.reduce((s,o)=>s+o.total,0); let html=`<div class="bill"><h2>ASPARA</h2><p>Order: ${id} | Table: ${items[0].table}</p><hr>`; items.forEach(o=>{ html+=`<p style="display:flex;justify-content:space-between"><span>${o.item} x ${o.qty}</span><span>Rs ${o.total}</span></p>`; }); html+=`<hr><h3>Total: Rs ${total}</h3></div>`; document.getElementById('printArea').innerHTML=html; window.print(); }
+function addStaff(){ let n=document.getElementById('sName').value,r=document.getElementById('sRole').value,p=document.getElementById('sPhone').value,s=document.getElementById('sShift').value,sal=document.getElementById('sSalary').value; if(!n){ alert("Please enter Name"); return; } staff.push([n,r,p,s,sal]); saveAll(); renderStaff(); alert("Staff Saved"); }
+function renderStaff(){ if(staff.length==0){ document.getElementById('staffList').innerHTML="<p>No staff yet.</p>"; return; } let h=""; staff.forEach((s,i)=>{ h+=`<div class="item"><span><b>${s[0]}</b> - ${s[1]}<br>${s[2]} | ${s[3]} | Rs ${s[4]}</span><button class="sbtn del" onclick="delStaff(${i})">Delete</button></div>`; }); document.getElementById('staffList').innerHTML=h; }
+function delStaff(i){ staff.splice(i,1); saveAll(); renderStaff(); }
+function setupQR(){ let base=window.location.href.split('#')[0]; let custLink=base+'#customer'; let qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(custLink); let q1=document.getElementById('qrCustomer'); if(q1) q1.src=qrUrl; let q2=document.getElementById('qrManager'); if(q2) q2.src=qrUrl; let t=document.getElementById('qrLinkText'); if(t) t.innerText=custLink; }
+renderCustomer(); setupQR(); loadOwner(); loadManager(); renderMenu(); renderStaff(); renderKitchen(); renderCashier(); renderCaptain();
+</script></body></html>
